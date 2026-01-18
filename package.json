@@ -1,0 +1,11 @@
+{
+  "name": "com.mrbatuhanozer.ugv_sim",
+  "version": "0.1.0",
+  "displayName": "UGV Unity Simulator",
+  "description": "Ackermann UGV simulator with ROS2 integration",
+  "unity": "2022.3",
+  "author": {
+    "name": "Batuhan Ozer",
+    "email": "batuhanozer52@gmail.com"
+  }
+}
