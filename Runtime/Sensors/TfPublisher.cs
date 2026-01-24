@@ -125,7 +125,7 @@ public class TfPublisher : MonoBehaviour
         }
 
         double time = Time.fixedTimeAsDouble;
-        int sec = (int)System.Math.Floor(time);
+        uint sec = (uint)System.Math.Floor(time);
         uint nanosec = (uint)((time - sec) * 1e9);
         return new HeaderMsg { stamp = new RosMessageTypes.BuiltinInterfaces.TimeMsg(sec, nanosec) };
     }
