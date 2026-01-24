@@ -42,7 +42,7 @@ First, install the ROS-TCP-Connector package:
 3. Click the **+** button → **Add package from git URL...**
 4. Enter:
    ```
-   https://github.com/Unity-Technologies/ROS-TCP-Connector.git?path=/com.unity.robotics.ros-tcp-connector#v0.7.0-preview
+   https://github.com/Unity-Technologies/ROS-TCP-Connector.git?path=/com.unity.robotics.ros-tcp-connector
    ```
 5. Click **Add**
 
