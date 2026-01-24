@@ -56,10 +56,10 @@ public class AckermannVehicleController : MonoBehaviour
             return;
 
         throttle01 = Mathf.Clamp01(Input.GetAxis("Vertical"));
-        brake01    = Input.GetKey(KeyCode.Space) ? 1f : 0f;
+        brake01    = Mathf.Clamp01(-Input.GetAxis("Vertical"));
 
         // Keyboard steering is interpreted as a physical steering angle in radians
-        steeringAngleRad = Input.GetAxis("Horizontal") * 0.5f;
+        steeringAngleRad = Input.GetAxis("Horizontal") * 0.7f;
     }
 
     void FixedUpdate()
