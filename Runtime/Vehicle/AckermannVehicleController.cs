@@ -18,15 +18,18 @@ public class AckermannVehicleController : MonoBehaviour
 
     [Header("Vehicle Parameters")]
     public float maxMotorTorque = 1500f;
-    public float maxSteerAngle = 30f; // degrees
     public float maxBrakeTorque = 3000f;
 
     [Header("Center of Mass")]
-    public Transform centerOfMass;   // <- CenterOfMass GameObject
+    public Transform centerOfMass;
 
-    float throttle;
-    float steerInput;
-    float brake;
+    [Header("Input Mode")]
+    public bool useKeyboardInput = true;
+
+    // Cached inputs (physical units)
+    float throttle01;          // 0..1
+    float brake01;             // 0..1
+    float steeringAngleRad;    // physical steering angle [rad]
 
     // Geometry
     float wheelBase;
@@ -49,9 +52,14 @@ public class AckermannVehicleController : MonoBehaviour
 
     void Update()
     {
-        throttle    = Input.GetAxis("Vertical");
-        steerInput = Input.GetAxis("Horizontal");
-        brake      = Input.GetKey(KeyCode.Space) ? 1f : 0f;
+        if (!useKeyboardInput)
+            return;
+
+        throttle01 = Mathf.Clamp01(Input.GetAxis("Vertical"));
+        brake01    = Input.GetKey(KeyCode.Space) ? 1f : 0f;
+
+        // Keyboard steering is interpreted as a physical steering angle in radians
+        steeringAngleRad = Input.GetAxis("Horizontal") * 0.5f;
     }
 
     void FixedUpdate()
@@ -59,6 +67,27 @@ public class AckermannVehicleController : MonoBehaviour
         ApplyDrive();
         UpdateWheelVisuals();
     }
+
+    // --------------------------------------------------
+    // Public API (used by ROS adapter)
+    // --------------------------------------------------
+    public void SetInputs(float throttle, float brake, float steeringRad)
+    {
+        throttle01        = Mathf.Clamp01(throttle); // 0..1
+        brake01           = Mathf.Clamp01(brake); // 0..1
+        steeringAngleRad  = steeringRad; // radians
+    }
+
+    public float GetFrontLeftSteeringAngleRad()
+    {
+        return wheelFL.collider.steerAngle * Mathf.Deg2Rad;
+    }
+
+    public float GetFrontRightSteeringAngleRad()
+    {
+        return wheelFR.collider.steerAngle * Mathf.Deg2Rad;
+    }
+
 
     // --------------------------------------------------
     // Center of Mass
@@ -103,16 +132,16 @@ public class AckermannVehicleController : MonoBehaviour
     // --------------------------------------------------
     void ApplyDrive()
     {
-        float motorTorque = throttle * maxMotorTorque;
-        float brakeTorque = brake * maxBrakeTorque;
+        float motorTorque = throttle01 * maxMotorTorque;
+        float brakeTorque = brake01 * maxBrakeTorque;
 
-        // ---- 4 Wheel Drive ----
+        // 4WD
         wheelFL.collider.motorTorque = motorTorque;
         wheelFR.collider.motorTorque = motorTorque;
         wheelRL.collider.motorTorque = motorTorque;
         wheelRR.collider.motorTorque = motorTorque;
 
-        // ---- Brake (all wheels) ----
+        // Brake all wheels
         wheelFL.collider.brakeTorque = brakeTorque;
         wheelFR.collider.brakeTorque = brakeTorque;
         wheelRL.collider.brakeTorque = brakeTorque;
@@ -123,32 +152,30 @@ public class AckermannVehicleController : MonoBehaviour
 
     void ApplyAckermannSteering()
     {
-        if (Mathf.Abs(steerInput) < 1e-3f)
+        if (Mathf.Abs(steeringAngleRad) < 1e-4f)
         {
             wheelFL.collider.steerAngle = 0f;
             wheelFR.collider.steerAngle = 0f;
             return;
         }
 
-        float steerAngleRad = steerInput * maxSteerAngle * Mathf.Deg2Rad;
+        float turnRadius = wheelBase / Mathf.Tan(Mathf.Abs(steeringAngleRad));
 
-        float turnRadius = wheelBase / Mathf.Tan(Mathf.Abs(steerAngleRad));
-
-        float innerAngle = Mathf.Atan(wheelBase / (turnRadius - trackWidth / 2f));
-        float outerAngle = Mathf.Atan(wheelBase / (turnRadius + trackWidth / 2f));
+        float innerAngle = Mathf.Atan(wheelBase / (turnRadius - trackWidth * 0.5f));
+        float outerAngle = Mathf.Atan(wheelBase / (turnRadius + trackWidth * 0.5f));
 
         float innerDeg = innerAngle * Mathf.Rad2Deg;
         float outerDeg = outerAngle * Mathf.Rad2Deg;
 
-        if (steerInput > 0f)
+        if (steeringAngleRad > 0f)
         {
-            // Turning right
+            // Right turn
             wheelFR.collider.steerAngle = innerDeg;
             wheelFL.collider.steerAngle = outerDeg;
         }
         else
         {
-            // Turning left
+            // Left turn
             wheelFL.collider.steerAngle = -innerDeg;
             wheelFR.collider.steerAngle = -outerDeg;
         }
@@ -202,16 +229,5 @@ public class AckermannVehicleController : MonoBehaviour
             collider = col,
             visual = mesh.transform
         };
-    }
-
-    // --------------------------------------------------
-    // Debug
-    // --------------------------------------------------
-    void OnDrawGizmosSelected()
-    {
-        if (!centerOfMass) return;
-
-        Gizmos.color = Color.red;
-        Gizmos.DrawSphere(centerOfMass.position, 0.05f);
     }
 }
