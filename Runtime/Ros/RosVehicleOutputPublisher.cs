@@ -57,7 +57,7 @@ public class RosVehicleOutputPublisher : MonoBehaviour
         // Linear velocity (m/s)
         // Forward component in vehicle frame
         // ----------------------------
-        Vector3 velBody = transform.InverseTransformDirection(rb.velocity);
+        Vector3 velBody = transform.InverseTransformDirection(rb.linearVelocity);
         msg.linear_velocity = velBody.z;
 
         // ----------------------------

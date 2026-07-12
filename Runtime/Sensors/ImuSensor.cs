@@ -59,7 +59,7 @@ public class ImuSensor : RosSensorBase
         msg.angular_velocity = UnityToRosVector3(angVelBody, angularVelocityNoiseStdDev);
 
         // Linear acceleration in body frame
-        Vector3 currentVelocity = rb.velocity;
+        Vector3 currentVelocity = rb.linearVelocity;
         Vector3 accelWorld = (currentVelocity - previousVelocity) / Time.fixedDeltaTime;
         previousVelocity = currentVelocity;
 

@@ -1589,6 +1589,9 @@ MonoBehaviour:
   frameId: base_link
   imageTopic: /camera/image_raw
   infoTopic: /camera/camera_info
+  publishDepth: 1
+  depthTopic: /camera/depth/image_raw
+  depthInfoTopic: /camera/depth/camera_info
   width: 640
   height: 480
 --- !u!1 &8565016412421491625

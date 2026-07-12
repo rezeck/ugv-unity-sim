@@ -59,7 +59,7 @@ public class TfPublisher : MonoBehaviour
         // Odom -> base_link (vehicle pose in world)
         transforms.Add(CreateTransform(odomFrameId, baseFrameId, transform, stamp));
 
-        // Static sensor frames relative to base_link
+        // Sensor + wheel frames relative to base_link
         if (imuTransform)
             transforms.Add(CreateTransformLocal(baseFrameId, "imu_link", imuTransform, stamp));
         if (gpsTransform)
@@ -125,7 +125,7 @@ public class TfPublisher : MonoBehaviour
         }
 
         double time = Time.fixedTimeAsDouble;
-        uint sec = (uint)System.Math.Floor(time);
+        int sec = (int)System.Math.Floor(time);
         uint nanosec = (uint)((time - sec) * 1e9);
         return new HeaderMsg { stamp = new RosMessageTypes.BuiltinInterfaces.TimeMsg(sec, nanosec) };
     }

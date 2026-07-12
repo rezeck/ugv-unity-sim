@@ -70,12 +70,22 @@ On your ROS2 machine, you need:
 ### Running the Bridge
 
 ```bash
+cd ros2_ws
+./scripts/build.sh
+./scripts/up.sh
+```
+
+Or manually:
+
+```bash
 # Terminal 1: Start the TCP endpoint
 ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=0.0.0.0
 
 # Terminal 2: Launch with rosbag recording (optional)
-ros2 launch ugv_assignment_bringup record.launch.py
+ros2 launch ugv_bringup record.launch.py
 ```
+
+See [ros2_ws/README.md](ros2_ws/README.md) for the Docker setup.
 
 ## Topics
 
@@ -88,8 +98,10 @@ ros2 launch ugv_assignment_bringup record.launch.py
 | `/imu/data` | `sensor_msgs/Imu` | 100 | IMU data |
 | `/gps/fix` | `sensor_msgs/NavSatFix` | 10 | GPS coordinates |
 | `/lidar/points` | `sensor_msgs/PointCloud2` | 10 | LiDAR point cloud |
-| `/camera/image_raw` | `sensor_msgs/Image` | 30 | Camera image |
-| `/camera/camera_info` | `sensor_msgs/CameraInfo` | 30 | Camera intrinsics |
+| `/camera/image_raw` | `sensor_msgs/Image` | 30 | RGB image |
+| `/camera/camera_info` | `sensor_msgs/CameraInfo` | 30 | RGB camera intrinsics |
+| `/camera/depth/image_raw` | `sensor_msgs/Image` | 30 | Depth image (`32FC1`, meters) |
+| `/camera/depth/camera_info` | `sensor_msgs/CameraInfo` | 30 | Depth camera intrinsics |
 | `/joint_states` | `sensor_msgs/JointState` | 50 | Wheel positions |
 | `/wheel_suspensions` | `sensor_msgs/JointState` | 50 | Suspension state |
 | `/tf` | `tf2_msgs/TFMessage` | 50 | Transform tree |

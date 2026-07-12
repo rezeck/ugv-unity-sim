@@ -42,7 +42,7 @@ public abstract class RosSensorBase : MonoBehaviour
 
         // Fallback if RosTimeManager not present
         double t = Time.fixedTimeAsDouble;
-        uint sec = (uint)System.Math.Floor(t);
+        int sec = (int)System.Math.Floor(t);
         uint nanosec = (uint)((t - sec) * 1e9);
         return new TimeMsg(sec, nanosec);
     }

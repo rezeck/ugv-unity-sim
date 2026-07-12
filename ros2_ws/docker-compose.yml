@@ -1,0 +1,66 @@
+services:
+  ros_bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rezeck/ugv-unity-sim-ros2:humble
+    container_name: ugv_ros_bridge
+    network_mode: host
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_IP: ${ROS_IP:-0.0.0.0}
+      ROS_TCP_PORT: ${ROS_TCP_PORT:-10000}
+      FASTRTPS_DEFAULT_PROFILES_FILE: /ros2_ws/fastdds_no_shm.xml
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/root/.Xauthority:rw
+      - ./rviz:/ros2_ws/rviz:rw
+      - ./fastdds_no_shm.xml:/ros2_ws/fastdds_no_shm.xml:ro
+    restart: unless-stopped
+    command: ["bridge"]
+
+  ros_record:
+    profiles: ["record"]
+    image: rezeck/ugv-unity-sim-ros2:humble
+    container_name: ugv_ros_record
+    network_mode: host
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_IP: ${ROS_IP:-0.0.0.0}
+      ROS_TCP_PORT: ${ROS_TCP_PORT:-10000}
+    volumes:
+      - ./bags:/bags
+    working_dir: /bags
+    command: ["record", "output:=/bags/ugv_sim_bag"]
+    depends_on:
+      - ros_bridge
+
+  ros_shell:
+    profiles: ["shell"]
+    image: rezeck/ugv-unity-sim-ros2:humble
+    container_name: ugv_ros_shell
+    network_mode: host
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+    stdin_open: true
+    tty: true
+    command: ["bash"]
+
+  ros_rviz:
+    profiles: ["rviz"]
+    image: rezeck/ugv-unity-sim-ros2:humble
+    container_name: ugv_ros_rviz
+    network_mode: host
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1"
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_USE_SIM_TIME: "true"
+      RVIZ_CONFIG: /ros2_ws/rviz/ugv_sim.rviz
+      FASTRTPS_DEFAULT_PROFILES_FILE: /ros2_ws/fastdds_no_shm.xml
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/.Xauthority:/root/.Xauthority:rw
+      - ./rviz:/ros2_ws/rviz:rw
+      - ./fastdds_no_shm.xml:/ros2_ws/fastdds_no_shm.xml:ro
+    command: ["rviz"]

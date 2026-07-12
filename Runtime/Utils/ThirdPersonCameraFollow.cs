@@ -56,7 +56,7 @@ public class ThirdPersonCameraFollow : MonoBehaviour
 
         if (targetRb)
         {
-            Vector3 vel = targetRb.velocity;
+            Vector3 vel = targetRb.linearVelocity;
             if (vel.magnitude > 0.5f)
                 forward = vel.normalized;
         }

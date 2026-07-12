@@ -67,7 +67,7 @@ public class RosTimeManager : MonoBehaviour
         double nanoseconds = (t - seconds) * 1e9;
 
         // Update the current ROS time, other sensors can read this
-        CurrentRosTime.sec = (uint)seconds;
+        CurrentRosTime.sec = (int)seconds;
         CurrentRosTime.nanosec = (uint)nanoseconds;
 
         // If ROS connection is valid, publish the clock message
